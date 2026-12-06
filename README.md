@@ -140,12 +140,6 @@ The vision behind PennyUp is to make saving money effortless.
 
 By combining micro-savings, financial analytics, and AI-powered insights, PennyUp aims to help users develop consistent saving habits, one transaction at a time.
 
-## 👨‍💻 Developer
-
-**Tejas Gurav**
-
-GitHub: https://github.com/TejasGurav-45
-
 ## 📄 License
 
 Choose an appropriate open-source license before distributing the project.
