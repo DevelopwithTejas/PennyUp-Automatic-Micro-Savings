@@ -1,0 +1,333 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function userDocExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    function isValidRoundUpMultiple(val) {
+      return val is number && (val == 10 || val == 50 || val == 100);
+    }
+
+    function isValidCategory(cat) {
+      return cat is string && cat.size() <= 40 && (
+        cat == 'Food & Dining' ||
+        cat == 'Shopping' ||
+        cat == 'Transport' ||
+        cat == 'Groceries' ||
+        cat == 'Coffee & Cafes' ||
+        cat == 'Bills & Utilities' ||
+        cat == 'Entertainment' ||
+        cat == 'Health & Wellness'
+      );
+    }
+
+    function isValidPaymentMethod(method) {
+      return method is string && method.size() <= 40 && (
+        method == 'UPI (Simulated)' ||
+        method == 'Debit Card (Simulated)' ||
+        method == 'Credit Card (Simulated)'
+      );
+    }
+
+    function isValidGoalCategory(cat) {
+      return cat is string && cat.size() <= 40 && (
+        cat == 'Laptop' ||
+        cat == 'Smartphone' ||
+        cat == 'Emergency Fund' ||
+        cat == 'Higher Education' ||
+        cat == 'Vacation' ||
+        cat == 'Personal Savings'
+      );
+    }
+
+    function isValidIsoDate(val) {
+      return val is string && val.size() == 10 && val.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    // Validation Blueprint: UserProfile
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid',
+        'displayName',
+        'email',
+        'phone',
+        'city',
+        'monthlyIncomeInr',
+        'avatarUrl',
+        'onboardingComplete',
+        'roundUpMultiple',
+        'autoSaveEnabled',
+        'isPaused',
+        'dailyLimitInr',
+        'monthlyLimitInr',
+        'notifDailyDigest',
+        'notifGoalMilestones',
+        'notifLimitAlerts',
+        'notifWeeklyAiBrief',
+        'privacyAiConsent',
+        'privacyAnonymizedAnalytics',
+        'privacyRequireTransferConsent',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid',
+        'displayName',
+        'email',
+        'phone',
+        'city',
+        'monthlyIncomeInr',
+        'avatarUrl',
+        'onboardingComplete',
+        'roundUpMultiple',
+        'autoSaveEnabled',
+        'isPaused',
+        'dailyLimitInr',
+        'monthlyLimitInr',
+        'notifDailyDigest',
+        'notifGoalMilestones',
+        'notifLimitAlerts',
+        'notifWeeklyAiBrief',
+        'privacyAiConsent',
+        'privacyAnonymizedAnalytics',
+        'privacyRequireTransferConsent',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.uid == request.auth.uid &&
+      data.uid == userId &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+      data.email is string && data.email.size() <= 120 &&
+      data.phone is string && data.phone.size() <= 20 &&
+      data.city is string && data.city.size() <= 60 &&
+      data.monthlyIncomeInr is number && data.monthlyIncomeInr >= 0 && data.monthlyIncomeInr <= 100000000 &&
+      data.avatarUrl is string && data.avatarUrl.size() <= 300 &&
+      data.onboardingComplete is bool &&
+      isValidRoundUpMultiple(data.roundUpMultiple) &&
+      data.autoSaveEnabled is bool &&
+      data.isPaused is bool &&
+      data.dailyLimitInr is number && data.dailyLimitInr >= 10 && data.dailyLimitInr <= 50000 &&
+      data.monthlyLimitInr is number && data.monthlyLimitInr >= 100 && data.monthlyLimitInr <= 500000 &&
+      data.notifDailyDigest is bool &&
+      data.notifGoalMilestones is bool &&
+      data.notifLimitAlerts is bool &&
+      data.notifWeeklyAiBrief is bool &&
+      data.privacyAiConsent is bool &&
+      data.privacyAnonymizedAnalytics is bool &&
+      data.privacyRequireTransferConsent is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: Transaction
+    function isValidTransaction(data, userId, txId) {
+      return data.keys().hasAll([
+        'id',
+        'userId',
+        'merchant',
+        'amountInr',
+        'roundedToInr',
+        'savedInr',
+        'roundUpMultipleUsed',
+        'category',
+        'date',
+        'paymentMethod',
+        'note',
+        'isSimulated',
+        'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id',
+        'userId',
+        'merchant',
+        'amountInr',
+        'roundedToInr',
+        'savedInr',
+        'roundUpMultipleUsed',
+        'category',
+        'date',
+        'paymentMethod',
+        'note',
+        'isSimulated',
+        'createdAt'
+      ]) &&
+      data.id == txId &&
+      data.userId == request.auth.uid &&
+      data.userId == userId &&
+      data.merchant is string && data.merchant.size() >= 1 && data.merchant.size() <= 80 &&
+      data.amountInr is number && data.amountInr >= 1 && data.amountInr <= 10000000 &&
+      data.savedInr is number && data.savedInr >= 0 && data.savedInr < 100 &&
+      data.roundedToInr is number && data.roundedToInr == data.amountInr + data.savedInr &&
+      isValidRoundUpMultiple(data.roundUpMultipleUsed) &&
+      isValidCategory(data.category) &&
+      isValidIsoDate(data.date) &&
+      isValidPaymentMethod(data.paymentMethod) &&
+      data.note is string && data.note.size() <= 200 &&
+      data.isSimulated == true &&
+      data.createdAt is timestamp;
+    }
+
+    // Validation Blueprint: SavingsGoal
+    function isValidSavingsGoal(data, userId, goalId) {
+      return data.keys().hasAll([
+        'id',
+        'userId',
+        'name',
+        'category',
+        'targetAmountInr',
+        'currentSavedInr',
+        'targetDate',
+        'status',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id',
+        'userId',
+        'name',
+        'category',
+        'targetAmountInr',
+        'currentSavedInr',
+        'targetDate',
+        'status',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.id == goalId &&
+      data.userId == request.auth.uid &&
+      data.userId == userId &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+      isValidGoalCategory(data.category) &&
+      data.targetAmountInr is number && data.targetAmountInr >= 100 && data.targetAmountInr <= 100000000 &&
+      data.currentSavedInr is number && data.currentSavedInr >= 0 && data.currentSavedInr <= 100000000 &&
+      isValidIsoDate(data.targetDate) &&
+      data.status is string && data.status.size() <= 20 && (data.status == 'active' || data.status == 'completed') &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      // Strictly owner-only read (PII isolation)
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          // Action 1: Update profile details
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'email', 'phone', 'city', 'monthlyIncomeInr', 'avatarUrl', 'onboardingComplete', 'updatedAt'
+          ]) ||
+          // Action 2: Update round-up preferences
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'roundUpMultiple', 'autoSaveEnabled', 'isPaused', 'dailyLimitInr', 'monthlyLimitInr', 'updatedAt'
+          ]) ||
+          // Action 3: Update notification preferences
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'notifDailyDigest', 'notifGoalMilestones', 'notifLimitAlerts', 'notifWeeklyAiBrief', 'updatedAt'
+          ]) ||
+          // Action 4: Update privacy preferences
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'privacyAiConsent', 'privacyAnonymizedAnalytics', 'privacyRequireTransferConsent', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerifiedOwner(userId) && isValidId(userId);
+
+      // Subcollection: Transactions (Master Gate enforced)
+      match /transactions/{transactionId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(transactionId) && userDocExists(userId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(transactionId) &&
+          isValidTransaction(incoming(), userId, transactionId) &&
+          incoming().createdAt == request.time &&
+          userDocExists(userId);
+
+        // Transactions are append-only ledger records; delete allowed by owner
+        allow update: if false;
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(transactionId) && userDocExists(userId);
+      }
+
+      // Subcollection: Savings Goals (Master Gate + Terminal State Lock)
+      match /goals/{goalId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(goalId) && userDocExists(userId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(goalId) &&
+          isValidSavingsGoal(incoming(), userId, goalId) &&
+          incoming().status == 'active' &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          userDocExists(userId);
+
+        allow update: if isVerifiedOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(goalId) &&
+          isValidSavingsGoal(incoming(), userId, goalId) &&
+          existing().status != 'completed' &&
+          incoming().id == existing().id &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          userDocExists(userId) && (
+            // Action 1: Add simulated allocation or mark completed
+            incoming().diff(existing()).affectedKeys().hasOnly(['currentSavedInr', 'status', 'updatedAt']) ||
+            // Action 2: Edit goal details
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'category', 'targetAmountInr', 'targetDate', 'updatedAt'])
+          );
+
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(goalId) && userDocExists(userId);
+      }
+    }
+  }
+}

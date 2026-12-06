@@ -1,0 +1,6 @@
+{
+  "name": "PennyUp",
+  "description": "AI-powered automatic micro-savings platform for India. Small spends. Bigger savings.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

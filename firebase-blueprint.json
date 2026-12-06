@@ -1,0 +1,287 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Private profile, round-up savings preferences, notification preferences, and privacy settings for a PennyUp saver.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "monthlyIncomeInr": {
+          "type": "number"
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "onboardingComplete": {
+          "type": "boolean"
+        },
+        "roundUpMultiple": {
+          "type": "number",
+          "enum": [10, 50, 100]
+        },
+        "autoSaveEnabled": {
+          "type": "boolean"
+        },
+        "isPaused": {
+          "type": "boolean"
+        },
+        "dailyLimitInr": {
+          "type": "number"
+        },
+        "monthlyLimitInr": {
+          "type": "number"
+        },
+        "notifDailyDigest": {
+          "type": "boolean"
+        },
+        "notifGoalMilestones": {
+          "type": "boolean"
+        },
+        "notifLimitAlerts": {
+          "type": "boolean"
+        },
+        "notifWeeklyAiBrief": {
+          "type": "boolean"
+        },
+        "privacyAiConsent": {
+          "type": "boolean"
+        },
+        "privacyAnonymizedAnalytics": {
+          "type": "boolean"
+        },
+        "privacyRequireTransferConsent": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "phone",
+        "city",
+        "monthlyIncomeInr",
+        "avatarUrl",
+        "onboardingComplete",
+        "roundUpMultiple",
+        "autoSaveEnabled",
+        "isPaused",
+        "dailyLimitInr",
+        "monthlyLimitInr",
+        "notifDailyDigest",
+        "notifGoalMilestones",
+        "notifLimitAlerts",
+        "notifWeeklyAiBrief",
+        "privacyAiConsent",
+        "privacyAnonymizedAnalytics",
+        "privacyRequireTransferConsent",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Transaction": {
+      "title": "Simulated Transaction",
+      "description": "A user-logged spend transaction and its computed automatic Rupee round-up savings entry.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "merchant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "amountInr": {
+          "type": "number"
+        },
+        "roundedToInr": {
+          "type": "number"
+        },
+        "savedInr": {
+          "type": "number"
+        },
+        "roundUpMultipleUsed": {
+          "type": "number",
+          "enum": [10, 50, 100]
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Food & Dining",
+            "Shopping",
+            "Transport",
+            "Groceries",
+            "Coffee & Cafes",
+            "Bills & Utilities",
+            "Entertainment",
+            "Health & Wellness"
+          ]
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": [
+            "UPI (Simulated)",
+            "Debit Card (Simulated)",
+            "Credit Card (Simulated)"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "isSimulated": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "merchant",
+        "amountInr",
+        "roundedToInr",
+        "savedInr",
+        "roundUpMultipleUsed",
+        "category",
+        "date",
+        "paymentMethod",
+        "note",
+        "isSimulated",
+        "createdAt"
+      ]
+    },
+    "SavingsGoal": {
+      "title": "Savings Goal",
+      "description": "A personal savings goal tracked in Indian Rupees with target amount, current saved balance, and target date.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Laptop",
+            "Smartphone",
+            "Emergency Fund",
+            "Higher Education",
+            "Vacation",
+            "Personal Savings"
+          ]
+        },
+        "targetAmountInr": {
+          "type": "number"
+        },
+        "currentSavedInr": {
+          "type": "number"
+        },
+        "targetDate": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "completed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "name",
+        "category",
+        "targetAmountInr",
+        "currentSavedInr",
+        "targetDate",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile, round-up settings, notification settings, and privacy preferences. Owner-only read/write."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "Simulated spend and automatic micro-savings transactions scoped strictly to the owning user."
+    },
+    "/users/{userId}/goals/{goalId}": {
+      "schema": { "$ref": "#/entities/SavingsGoal" },
+      "description": "Personal INR savings goals scoped strictly to the owning user."
+    }
+  }
+}
